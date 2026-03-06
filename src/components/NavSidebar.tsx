@@ -36,7 +36,7 @@ interface NavSidebarProps {
 
 export function NavSidebar({ activeTab, onTabChange }: NavSidebarProps) {
   return (
-    <nav className="w-14 flex-shrink-0 border-r border-mc-border bg-mc-bg flex flex-col py-2">
+    <nav className="w-[4.5rem] flex-shrink-0 border-r border-mc-border bg-mc-bg flex flex-col py-2">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = activeTab === item.id;

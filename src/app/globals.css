@@ -131,7 +131,33 @@ body {
   animation: slide-in 0.2s ease-out;
 }
 
+@keyframes float-particle {
+  0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
+  25% { transform: translateY(-8px) translateX(4px); opacity: 0.6; }
+  50% { transform: translateY(-4px) translateX(-3px); opacity: 0.4; }
+  75% { transform: translateY(-12px) translateX(2px); opacity: 0.5; }
+}
+
 /* Glow effect for online status */
 .online-glow {
   box-shadow: 0 0 10px var(--mc-accent-green), 0 0 20px var(--mc-accent-green);
 }
+
+/* Markdown rendered content styles */
+.prose-dark .md-h1 { @apply text-xl font-bold text-mc-text mt-6 mb-3; }
+.prose-dark .md-h2 { @apply text-lg font-semibold text-mc-text mt-5 mb-2; }
+.prose-dark .md-h3 { @apply text-base font-semibold text-mc-text mt-4 mb-2; }
+.prose-dark .md-h4 { @apply text-sm font-semibold text-mc-text mt-3 mb-1; }
+.prose-dark .md-h5 { @apply text-sm font-medium text-mc-text mt-2 mb-1; }
+.prose-dark .md-h6 { @apply text-xs font-medium text-mc-text-secondary mt-2 mb-1; }
+.prose-dark .md-p { @apply text-sm text-mc-text leading-relaxed mb-2; }
+.prose-dark .md-list { @apply text-sm text-mc-text list-disc pl-5 mb-2 space-y-0.5; }
+.prose-dark .md-blockquote { @apply text-sm text-mc-text-secondary border-l-2 border-mc-accent pl-3 my-2 italic; }
+.prose-dark .md-hr { @apply border-mc-border my-4; }
+.prose-dark .md-code-block { @apply bg-mc-bg border border-mc-border rounded-md p-3 my-3 overflow-x-auto text-xs; }
+.prose-dark .md-code-block code { @apply text-mc-text; }
+.prose-dark .md-inline-code { @apply bg-mc-bg-tertiary text-mc-accent-pink px-1 py-0.5 rounded text-xs; }
+.prose-dark .md-link { @apply text-mc-accent underline hover:text-mc-accent/80; }
+.prose-dark strong { @apply font-semibold text-mc-text; }
+.prose-dark em { @apply italic; }
+.prose-dark del { @apply line-through text-mc-text-secondary; }
