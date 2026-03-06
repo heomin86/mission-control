@@ -5,9 +5,14 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronLeft } from 'lucide-react';
 import { Header } from '@/components/Header';
-import { AgentsSidebar } from '@/components/AgentsSidebar';
-import { MissionQueue } from '@/components/MissionQueue';
-import { LiveFeed } from '@/components/LiveFeed';
+import { NavSidebar, type NavTab } from '@/components/NavSidebar';
+import { TaskBoardView } from '@/components/views/TaskBoardView';
+import { CalendarView } from '@/components/views/CalendarView';
+import { ProjectsView } from '@/components/views/ProjectsView';
+import { MemoriesView } from '@/components/views/MemoriesView';
+import { DocsView } from '@/components/views/DocsView';
+import { TeamView } from '@/components/views/TeamView';
+import { OfficeView } from '@/components/views/OfficeView';
 import { SSEDebugPanel } from '@/components/SSEDebugPanel';
 import { useMissionControl } from '@/lib/store';
 import { useSSE } from '@/hooks/useSSE';
@@ -29,6 +34,7 @@ export default function WorkspacePage() {
 
   const [workspace, setWorkspace] = useState<Workspace | null>(null);
   const [notFound, setNotFound] = useState(false);
+  const [activeTab, setActiveTab] = useState<NavTab>('tasks');
 
   // Connect to SSE for real-time updates
   useSSE();
@@ -205,14 +211,15 @@ export default function WorkspacePage() {
       <Header workspace={workspace} />
 
       <div className="flex-1 flex overflow-hidden">
-        {/* Agents Sidebar */}
-        <AgentsSidebar workspaceId={workspace.id} />
+        <NavSidebar activeTab={activeTab} onTabChange={setActiveTab} />
 
-        {/* Main Content Area */}
-        <MissionQueue workspaceId={workspace.id} />
-
-        {/* Live Feed */}
-        <LiveFeed />
+        {activeTab === 'tasks' && <TaskBoardView workspaceId={workspace.id} />}
+        {activeTab === 'calendar' && <CalendarView />}
+        {activeTab === 'projects' && <ProjectsView workspace={workspace} />}
+        {activeTab === 'memories' && <MemoriesView />}
+        {activeTab === 'docs' && <DocsView />}
+        {activeTab === 'team' && <TeamView />}
+        {activeTab === 'office' && <OfficeView />}
       </div>
 
       {/* Debug Panel - only shows when debug mode enabled */}
