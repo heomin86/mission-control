@@ -13,6 +13,13 @@ import { MemoriesView } from '@/components/views/MemoriesView';
 import { DocsView } from '@/components/views/DocsView';
 import { TeamView } from '@/components/views/TeamView';
 import { OfficeView } from '@/components/views/OfficeView';
+import { CronsView } from '@/components/views/CronsView';
+import { SkillsView } from '@/components/views/SkillsView';
+import { GoalsView } from '@/components/views/GoalsView';
+import { BudgetView } from '@/components/views/BudgetView';
+import { AuditView } from '@/components/views/AuditView';
+import { OrgChartView } from '@/components/views/OrgChartView';
+import { CronToast } from '@/components/CronToast';
 import { SSEDebugPanel } from '@/components/SSEDebugPanel';
 import { useMissionControl } from '@/lib/store';
 import { useSSE } from '@/hooks/useSSE';
@@ -215,15 +222,24 @@ export default function WorkspacePage() {
 
         {activeTab === 'tasks' && <TaskBoardView workspaceId={workspace.id} />}
         {activeTab === 'calendar' && <CalendarView />}
+        {activeTab === 'crons' && <CronsView />}
+        {activeTab === 'skills' && <SkillsView />}
         {activeTab === 'projects' && <ProjectsView workspace={workspace} />}
         {activeTab === 'memories' && <MemoriesView />}
         {activeTab === 'docs' && <DocsView />}
         {activeTab === 'team' && <TeamView />}
+        {activeTab === 'goals' && <GoalsView />}
+        {activeTab === 'budget' && <BudgetView />}
+        {activeTab === 'audit' && <AuditView />}
+        {activeTab === 'orgchart' && <OrgChartView />}
         {activeTab === 'office' && <OfficeView />}
       </div>
 
       {/* Debug Panel - only shows when debug mode enabled */}
       <SSEDebugPanel />
+
+      {/* Real-time cron toast notifications */}
+      <CronToast />
     </div>
   );
 }

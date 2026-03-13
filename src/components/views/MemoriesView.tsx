@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Brain, Search, FileText, Loader2, HardDrive } from 'lucide-react';
 import { renderMarkdown } from '@/lib/markdown';
+import { useSocket } from '@/hooks/useSocket';
 
 interface MemoryFile {
   name: string;
@@ -31,6 +32,8 @@ export function MemoriesView() {
   const [fileContent, setFileContent] = useState<string>('');
   const [loadingContent, setLoadingContent] = useState(false);
   const [search, setSearch] = useState('');
+  const [newFileBadge, setNewFileBadge] = useState(false);
+  const socket = useSocket();
 
   const fetchMemories = useCallback(async () => {
     try {
@@ -48,6 +51,43 @@ export function MemoriesView() {
   }, []);
 
   useEffect(() => { fetchMemories(); }, [fetchMemories]);
+
+  // Socket.io real-time file change detection
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleChange = ({ type, path }: { type: string; path: string }) => {
+      if (type === 'add') {
+        setNewFileBadge(true);
+        fetchMemories();
+      }
+      if (type === 'change' && selectedFile && path.includes(selectedFile)) {
+        loadFileContent(selectedFile);
+      }
+      if (type === 'unlink') {
+        fetchMemories();
+      }
+    };
+
+    socket.on('memories:change', handleChange);
+    return () => { socket.off('memories:change', handleChange); };
+  }, [socket, selectedFile, fetchMemories]);
+
+  const loadFileContent = useCallback(async (filename: string) => {
+    setLoadingContent(true);
+    try {
+      const res = await fetch(`/api/memories/${encodeURIComponent(filename)}`);
+      if (res.ok) {
+        const data = await res.json();
+        setFileContent(data.content);
+      }
+    } catch (err) {
+      console.error('Failed to load file:', err);
+      setFileContent('Failed to load file content.');
+    } finally {
+      setLoadingContent(false);
+    }
+  }, []);
 
   const loadFile = useCallback(async (filename: string) => {
     setSelectedFile(filename);

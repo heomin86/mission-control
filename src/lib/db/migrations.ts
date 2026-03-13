@@ -202,6 +202,153 @@ const migrations: Migration[] = [
         console.log('[Migration 007] Added gateway_agent_id to agents');
       }
     }
+  },
+  {
+    id: '008',
+    name: 'add_cron_runs_table',
+    up: (db) => {
+      console.log('[Migration 008] Adding cron_runs table...');
+
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS cron_runs (
+          id TEXT PRIMARY KEY,
+          cron_id TEXT NOT NULL,
+          cron_name TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'running',
+          started_at TEXT NOT NULL,
+          completed_at TEXT,
+          duration_ms INTEGER,
+          error_message TEXT,
+          output_preview TEXT,
+          created_at TEXT DEFAULT (datetime('now'))
+        );
+      `);
+
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_cron_runs_cron_id ON cron_runs(cron_id)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_cron_runs_status ON cron_runs(status)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_cron_runs_started_at ON cron_runs(started_at DESC)`);
+    }
+  },
+  {
+    id: '009',
+    name: 'add_paperclip_features',
+    up: (db) => {
+      console.log('[Migration 009] Adding Paperclip features...');
+
+      const agentsInfo = db.prepare("PRAGMA table_info(agents)").all() as { name: string }[];
+
+      if (!agentsInfo.some(col => col.name === 'parent_agent_id')) {
+        db.exec(`ALTER TABLE agents ADD COLUMN parent_agent_id TEXT REFERENCES agents(id)`);
+        console.log('[Migration 009] Added parent_agent_id to agents');
+      }
+
+      if (!agentsInfo.some(col => col.name === 'role_level')) {
+        db.exec(`ALTER TABLE agents ADD COLUMN role_level TEXT DEFAULT 'worker' CHECK (role_level IN ('ceo', 'lead', 'worker'))`);
+        console.log('[Migration 009] Added role_level to agents');
+      }
+
+      const tasksInfo = db.prepare("PRAGMA table_info(tasks)").all() as { name: string }[];
+
+      if (!tasksInfo.some(col => col.name === 'goal_id')) {
+        db.exec(`ALTER TABLE tasks ADD COLUMN goal_id TEXT REFERENCES goals(id)`);
+        console.log('[Migration 009] Added goal_id to tasks');
+      }
+
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS goals (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          description TEXT,
+          parent_goal_id TEXT REFERENCES goals(id),
+          status TEXT DEFAULT 'active' CHECK (status IN ('active', 'achieved', 'paused', 'cancelled')),
+          deadline TEXT,
+          workspace_id TEXT DEFAULT 'default' REFERENCES workspaces(id),
+          created_at TEXT DEFAULT (datetime('now')),
+          updated_at TEXT DEFAULT (datetime('now'))
+        );
+      `);
+
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS agent_budgets (
+          id TEXT PRIMARY KEY,
+          agent_id TEXT NOT NULL REFERENCES agents(id),
+          monthly_limit_usd REAL DEFAULT 100.0,
+          spent_usd REAL DEFAULT 0.0,
+          period_start TEXT NOT NULL,
+          period_end TEXT NOT NULL,
+          auto_pause_on_exceed INTEGER DEFAULT 1,
+          created_at TEXT DEFAULT (datetime('now')),
+          updated_at TEXT DEFAULT (datetime('now'))
+        );
+      `);
+
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS cost_logs (
+          id TEXT PRIMARY KEY,
+          agent_id TEXT REFERENCES agents(id),
+          task_id TEXT REFERENCES tasks(id),
+          cost_usd REAL NOT NULL,
+          provider TEXT,
+          model TEXT,
+          tokens_input INTEGER,
+          tokens_output INTEGER,
+          description TEXT,
+          created_at TEXT DEFAULT (datetime('now'))
+        );
+      `);
+
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS governance_gates (
+          id TEXT PRIMARY KEY,
+          gate_type TEXT NOT NULL CHECK (gate_type IN ('dispatch', 'agent_create', 'budget_change', 'strategy_change')),
+          requires_approval INTEGER DEFAULT 1,
+          auto_approve_under_usd REAL DEFAULT 5.0,
+          approver_agent_id TEXT REFERENCES agents(id),
+          workspace_id TEXT DEFAULT 'default',
+          created_at TEXT DEFAULT (datetime('now'))
+        );
+      `);
+
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS approval_requests (
+          id TEXT PRIMARY KEY,
+          gate_id TEXT REFERENCES governance_gates(id),
+          requestor_agent_id TEXT REFERENCES agents(id),
+          task_id TEXT REFERENCES tasks(id),
+          status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+          request_details TEXT,
+          response_details TEXT,
+          responded_at TEXT,
+          responded_by TEXT,
+          created_at TEXT DEFAULT (datetime('now'))
+        );
+      `);
+
+      db.exec(`
+        CREATE TABLE IF NOT EXISTS audit_log (
+          id TEXT PRIMARY KEY,
+          actor_type TEXT NOT NULL CHECK (actor_type IN ('agent', 'human', 'system')),
+          actor_id TEXT,
+          action TEXT NOT NULL,
+          target_type TEXT,
+          target_id TEXT,
+          details TEXT,
+          checksum TEXT,
+          workspace_id TEXT DEFAULT 'default',
+          created_at TEXT DEFAULT (datetime('now'))
+        );
+      `);
+
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_goals_workspace ON goals(workspace_id)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_goals_parent ON goals(parent_goal_id)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_tasks_goal ON tasks(goal_id)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_agent_budgets_agent ON agent_budgets(agent_id)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_cost_logs_agent ON cost_logs(agent_id)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_cost_logs_task ON cost_logs(task_id)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_audit_log_created ON audit_log(created_at DESC)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_audit_log_actor ON audit_log(actor_id)`);
+      db.exec(`CREATE INDEX IF NOT EXISTS idx_approval_requests_status ON approval_requests(status)`);
+    }
   }
 ];
 

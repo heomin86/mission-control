@@ -8,24 +8,42 @@ import {
   FileText,
   Users,
   Building2,
+  Timer,
+  Puzzle,
+  Target,
+  Wallet,
+  Shield,
+  Network,
 } from 'lucide-react';
 
 export type NavTab =
   | 'tasks'
   | 'calendar'
+  | 'crons'
+  | 'skills'
   | 'projects'
   | 'memories'
   | 'docs'
   | 'team'
-  | 'office';
+  | 'office'
+  | 'goals'
+  | 'budget'
+  | 'audit'
+  | 'orgchart';
 
 const navItems: { id: NavTab; label: string; icon: typeof SquareKanban }[] = [
   { id: 'tasks', label: 'Task Board', icon: SquareKanban },
+  { id: 'goals', label: 'Goals', icon: Target },
   { id: 'calendar', label: 'Calendar', icon: CalendarDays },
+  { id: 'crons', label: 'Crons', icon: Timer },
+  { id: 'skills', label: 'Skills', icon: Puzzle },
   { id: 'projects', label: 'Projects', icon: FolderKanban },
   { id: 'memories', label: 'Memories', icon: Brain },
   { id: 'docs', label: 'Docs', icon: FileText },
   { id: 'team', label: 'Team', icon: Users },
+  { id: 'orgchart', label: 'Org Chart', icon: Network },
+  { id: 'budget', label: 'Budget', icon: Wallet },
+  { id: 'audit', label: 'Audit', icon: Shield },
   { id: 'office', label: 'Office', icon: Building2 },
 ];
 
@@ -36,7 +54,7 @@ interface NavSidebarProps {
 
 export function NavSidebar({ activeTab, onTabChange }: NavSidebarProps) {
   return (
-    <nav className="w-[4.5rem] flex-shrink-0 border-r border-mc-border bg-mc-bg flex flex-col py-2">
+    <nav className="w-20 flex-shrink-0 border-r border-mc-border bg-mc-bg flex flex-col py-2">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = activeTab === item.id;

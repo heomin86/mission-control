@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { FileText, Search, ArrowLeft, Loader2, FolderOpen, Code, Settings } from 'lucide-react';
 import { renderMarkdown } from '@/lib/markdown';
+import { useSocket } from '@/hooks/useSocket';
 
 interface DocFile {
   name: string;
@@ -51,6 +52,8 @@ export function DocsView() {
   const [docContent, setDocContent] = useState<string>('');
   const [loadingContent, setLoadingContent] = useState(false);
 
+  const socket = useSocket();
+
   const fetchDocs = useCallback(async () => {
     try {
       const res = await fetch('/api/docs');
@@ -66,6 +69,20 @@ export function DocsView() {
   }, []);
 
   useEffect(() => { fetchDocs(); }, [fetchDocs]);
+
+  // Socket.io real-time docs change detection
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleChange = ({ event }: { event: string; path: string }) => {
+      if (event === 'add' || event === 'unlink') {
+        fetchDocs();
+      }
+    };
+
+    socket.on('docs:change', handleChange);
+    return () => { socket.off('docs:change', handleChange); };
+  }, [socket, fetchDocs]);
 
   const openDoc = useCallback(async (doc: DocFile) => {
     setViewingDoc(doc);

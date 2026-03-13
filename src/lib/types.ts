@@ -37,6 +37,8 @@ export interface Agent {
   model?: string;
   source: AgentSource;
   gateway_agent_id?: string;
+  parent_agent_id?: string;
+  role_level?: RoleLevel;
   created_at: string;
   updated_at: string;
 }
@@ -64,11 +66,13 @@ export interface Task {
   workspace_id: string;
   business_id: string;
   due_date?: string;
+  goal_id?: string;
   created_at: string;
   updated_at: string;
   // Joined fields
   assigned_agent?: Agent;
   created_by_agent?: Agent;
+  goal?: Goal;
 }
 
 export interface Conversation {
@@ -299,6 +303,94 @@ export interface OpenClawHistoryMessage {
 // Agent with OpenClaw session info (extended for UI use)
 export interface AgentWithOpenClaw extends Agent {
   openclawSession?: OpenClawSession | null;
+}
+
+// Paperclip feature types
+export type RoleLevel = 'ceo' | 'lead' | 'worker';
+
+export type GoalStatus = 'active' | 'achieved' | 'paused' | 'cancelled';
+
+export interface Goal {
+  id: string;
+  title: string;
+  description?: string;
+  parent_goal_id?: string;
+  status: GoalStatus;
+  deadline?: string;
+  workspace_id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AgentBudget {
+  id: string;
+  agent_id: string;
+  monthly_limit_usd: number;
+  spent_usd: number;
+  period_start: string;
+  period_end: string;
+  auto_pause_on_exceed: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CostLog {
+  id: string;
+  agent_id?: string;
+  task_id?: string;
+  cost_usd: number;
+  provider?: string;
+  model?: string;
+  tokens_input?: number;
+  tokens_output?: number;
+  description?: string;
+  created_at: string;
+}
+
+export type GovernanceGateType =
+  | 'dispatch'
+  | 'agent_create'
+  | 'budget_change'
+  | 'strategy_change';
+
+export interface GovernanceGate {
+  id: string;
+  gate_type: GovernanceGateType;
+  requires_approval: boolean;
+  auto_approve_under_usd: number;
+  approver_agent_id?: string;
+  workspace_id: string;
+  created_at: string;
+}
+
+export type ApprovalRequestStatus = 'pending' | 'approved' | 'rejected';
+
+export interface ApprovalRequest {
+  id: string;
+  gate_id?: string;
+  requestor_agent_id?: string;
+  task_id?: string;
+  status: ApprovalRequestStatus;
+  request_details?: string;
+  response_details?: string;
+  responded_at?: string;
+  responded_by?: string;
+  created_at: string;
+}
+
+export type AuditActorType = 'agent' | 'human' | 'system';
+
+export interface AuditLog {
+  id: string;
+  actor_type: AuditActorType;
+  actor_id?: string;
+  action: string;
+  target_type?: string;
+  target_id?: string;
+  details?: string;
+  checksum?: string;
+  workspace_id: string;
+  created_at: string;
 }
 
 // Real-time SSE event types

@@ -3,6 +3,14 @@ import { execSync } from 'child_process';
 import { queryAll } from '@/lib/db';
 import type { Agent } from '@/lib/types';
 
+const OPENCLAW_PATH = [
+  '/Users/heomin/.local/nodejs/bin',
+  '/opt/homebrew/bin',
+  '/usr/local/bin',
+  '/usr/bin',
+  '/bin',
+].join(':');
+
 // GET /api/team - Get team overview
 export async function GET() {
   try {
@@ -13,21 +21,23 @@ export async function GET() {
     const subAgents = agents.filter((a) => !a.is_master);
 
     // Try to get cron jobs
-    let cronJobs: Array<{ name: string; schedule: string; model?: string }> = [];
+    let cronJobs: Array<{ id: string; name: string; schedule: string; model?: string; enabled: boolean; lastStatus?: string }> = [];
     try {
       const output = execSync('openclaw cron list --json', {
         encoding: 'utf-8',
         timeout: 10000,
-        env: { ...process.env, PATH: process.env.PATH || '/usr/local/bin:/usr/bin:/bin' },
+        env: { ...process.env, PATH: OPENCLAW_PATH + ':' + (process.env.PATH || '') },
       });
       const parsed = JSON.parse(output);
-      if (Array.isArray(parsed)) {
-        cronJobs = parsed.map((j: Record<string, string>) => ({
-          name: j.name || j.title || 'Unnamed',
-          schedule: j.schedule || j.cron || '',
-          model: j.model,
-        }));
-      }
+      const rawJobs = Array.isArray(parsed) ? parsed : (parsed.jobs || []);
+      cronJobs = rawJobs.map((j: Record<string, unknown>) => ({
+        id: (j.id as string) || '',
+        name: (j.name as string) || 'Unnamed',
+        schedule: (j.schedule as Record<string, string>)?.expr || (j.schedule as Record<string, string>)?.every || '',
+        model: (j.payload as Record<string, string>)?.model,
+        enabled: j.enabled !== false,
+        lastStatus: (j.state as Record<string, string>)?.lastRunStatus,
+      }));
     } catch {
       // openclaw not available
     }

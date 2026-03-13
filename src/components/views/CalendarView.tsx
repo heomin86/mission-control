@@ -4,14 +4,21 @@ import { useState, useEffect, useCallback } from 'react';
 import { CalendarDays, ChevronLeft, ChevronRight, Clock, X, Loader2 } from 'lucide-react';
 
 interface CronJob {
+  id: string;
   name: string;
+  enabled: boolean;
   schedule: string;
-  command?: string;
+  scheduleKind: string;
   model?: string;
-  last_run?: string;
-  frequency: 'daily' | 'weekly' | 'monthly' | 'custom';
-  day_of_week?: number;
-  day_of_month?: number;
+  frequency: 'daily' | 'weekly' | 'monthly' | 'custom' | 'interval';
+  dayOfWeek?: number;
+  dayOfMonth?: number;
+  hour?: number | null;
+  minute?: number | null;
+  lastRun?: string;
+  lastStatus?: string;
+  nextRun?: string;
+  consecutiveErrors: number;
 }
 
 interface CronData {
@@ -39,11 +46,19 @@ function getJobsForDay(jobs: CronJob[], year: number, month: number, day: number
   const dayOfWeek = date.getDay();
 
   return jobs.filter((job) => {
-    if (job.frequency === 'daily') return true;
-    if (job.frequency === 'weekly' && job.day_of_week === dayOfWeek) return true;
-    if (job.frequency === 'monthly' && job.day_of_month === day) return true;
+    if (!job.enabled) return false;
+    if (job.frequency === 'daily' || job.frequency === 'interval') return true;
+    if (job.frequency === 'weekly' && job.dayOfWeek === dayOfWeek) return true;
+    if (job.frequency === 'monthly' && job.dayOfMonth === day) return true;
     return false;
   });
+}
+
+function formatTime(hour?: number | null, minute?: number | null): string {
+  if (hour === undefined || hour === null) return '';
+  const h = hour.toString().padStart(2, '0');
+  const m = (minute ?? 0).toString().padStart(2, '0');
+  return `${h}:${m}`;
 }
 
 export function CalendarView() {
@@ -211,8 +226,8 @@ export function CalendarView() {
                 </div>
               ) : (
                 <div className="p-2 space-y-2">
-                  {selectedDayJobs.map((job, idx) => (
-                    <div key={idx} className="p-3 rounded-md bg-mc-bg border border-mc-border">
+                  {selectedDayJobs.map((job) => (
+                    <div key={job.id} className="p-3 rounded-md bg-mc-bg border border-mc-border">
                       <div className="flex items-center gap-2 mb-1.5">
                         <span className={`w-2 h-2 rounded-full ${getFrequencyColor(job.frequency)}`} />
                         <span className="text-sm font-medium text-mc-text truncate">{job.name}</span>
@@ -220,10 +235,18 @@ export function CalendarView() {
                       <div className="space-y-1 text-xs text-mc-text-secondary">
                         <div className="flex items-center gap-1.5">
                           <Clock className="w-3 h-3" />
-                          <span>{job.schedule}</span>
+                          <span>{job.schedule || '-'} {job.hour !== undefined ? `(${formatTime(job.hour, job.minute)})` : ''}</span>
                         </div>
-                        {job.model && <div>Model: {job.model}</div>}
-                        {job.last_run && <div>Last run: {job.last_run}</div>}
+                        {job.model && <div className="truncate">Model: {job.model}</div>}
+                        {job.lastStatus && (
+                          <div className="flex items-center gap-1">
+                            <span className={`w-1.5 h-1.5 rounded-full ${job.lastStatus === 'ok' ? 'bg-mc-accent-green' : 'bg-mc-accent-red'}`} />
+                            Last: {job.lastStatus}
+                          </div>
+                        )}
+                        {job.consecutiveErrors && job.consecutiveErrors > 0 && (
+                          <div className="text-mc-accent-red">⚠ {job.consecutiveErrors} consecutive errors</div>
+                        )}
                       </div>
                     </div>
                   ))}
