@@ -51,3 +51,13 @@ next-env.d.ts
 *.backup
 *.bak
 *.db.backup
+
+# Personal browser automation data
+.openchrome/
+
+# Personal development notes
+CLAUDE_V3_PHASE1.md
+CODE_REVIEW.md
+
+# DB backups
+*.db.backup-*

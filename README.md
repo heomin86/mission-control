@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.2.0-blue?style=flat-square" alt="Version" />
+  <img src="https://img.shields.io/badge/version-2.0.0-blue?style=flat-square" alt="Version" />
   <img src="https://img.shields.io/badge/Next.js-14-black?style=flat-square&logo=next.js" alt="Next.js" />
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/SQLite-3-003B57?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite" />
@@ -48,6 +48,20 @@
 📡 **Live Feed** — Real-time event stream showing agent activity, task updates, and system events
 
 🌐 **Multi-Machine** — Run the dashboard and AI agents on different computers (supports Tailscale for remote)
+
+### v2.0 — Paperclip Features (New!)
+
+🎯 **Goal Alignment** — Hierarchical goal tree linking tasks to business objectives
+
+🏢 **Org Chart** — CEO → Lead → Worker agent hierarchy with drag-drop role assignment
+
+💰 **Budget Control** — Per-agent monthly budgets with auto-pause on overspend (green/yellow/red visual indicators)
+
+🛡️ **Governance Gates** — Pre-dispatch approval checks for high-risk operations
+
+📋 **Immutable Audit Log** — INSERT-only event log with actor tracking (human/agent/system) and filtering
+
+💸 **Cost Tracking** — Per-request cost logging with provider/model breakdown and budget auto-deduction
 
 ---
 
